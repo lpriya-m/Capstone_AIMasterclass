@@ -74,6 +74,8 @@ def main() -> None:
     p.add_argument("--batch", type=int, default=1)
     p.add_argument("--prepare-only", action="store_true")
     p.add_argument("--force", action="store_true", help="retrain even if a trained LoRA already exists")
+    p.add_argument("--gradient-checkpointing", action="store_true",
+                   help="lower VRAM use (use on a T4 with 16 GB)")
     args = p.parse_args()
 
     style_dir = Path(args.data_root) / args.style
@@ -104,6 +106,8 @@ def main() -> None:
         "--seed", "0",
         "--output_dir", str(out_dir),
     ]
+    if args.gradient_checkpointing:
+        cmd.append("--gradient_checkpointing")  # saves VRAM, slower per step (needed on a 16 GB T4)
     print(" ".join(cmd))
     sys.exit(subprocess.call(cmd))
 
