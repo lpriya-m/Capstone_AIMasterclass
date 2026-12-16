@@ -28,7 +28,7 @@ def load_pipeline(ids: ModelIds = ModelIds()):
     )
     if ids.lora_path:
         pipe.load_lora_weights(ids.lora_path)
-    pipe.enable_vae_tiling()
+    pipe.vae.enable_tiling()  # tiling lives on the VAE in current diffusers
     return pipe.to("cuda")
 
 
