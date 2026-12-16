@@ -27,6 +27,8 @@ from pathlib import Path
 from config import STYLE_PRESETS
 
 IMAGE_EXTS = {".jpg", ".jpeg", ".png", ".webp"}
+# Written by the diffusers SDXL LoRA trainer when training finishes.
+FINAL_WEIGHTS = "pytorch_lora_weights.safetensors"
 
 
 def build_metadata(style_dir: Path) -> Path:
@@ -71,6 +73,7 @@ def main() -> None:
     p.add_argument("--resolution", type=int, default=1024)
     p.add_argument("--batch", type=int, default=1)
     p.add_argument("--prepare-only", action="store_true")
+    p.add_argument("--force", action="store_true", help="retrain even if a trained LoRA already exists")
     args = p.parse_args()
 
     style_dir = Path(args.data_root) / args.style
@@ -79,6 +82,10 @@ def main() -> None:
         return
 
     out_dir = Path(args.out_root) / f"lora_{args.style}"
+    final = out_dir / FINAL_WEIGHTS
+    if final.exists() and not args.force:
+        print(f"already trained: {final} - skipping (use --force to retrain)")
+        return
     out_dir.mkdir(parents=True, exist_ok=True)
     cmd = [
         "accelerate", "launch", args.trainer_script,
