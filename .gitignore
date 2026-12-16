@@ -1,0 +1,28 @@
+# Data: never commit images or the raw third-party dataset
+data/
+Pinterest Interior Design Images and Metadata/
+*.jpg
+*.jpeg
+*.png
+*.webp
+
+# Outputs and checkpoints: these live on Google Drive
+results/
+models/
+*.safetensors
+*.ckpt
+*.bin
+
+# Downloaded trainer script (fetched by the notebook)
+train_text_to_image_lora_sdxl.py
+
+# Python and notebook checkpoints
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# Local archives and secrets
+*.zip
+.env
+credentials*
+*.key
