@@ -60,6 +60,16 @@ def build_metadata(style_dir: Path) -> Path:
     return meta
 
 
+def latest_checkpoint(out_dir: Path) -> Path | None:
+    """Return the checkpoint-<step> folder with the highest step, or None."""
+    steps = []
+    for d in out_dir.glob("checkpoint-*"):
+        suffix = d.name.split("-", 1)[-1]
+        if d.is_dir() and suffix.isdigit():
+            steps.append((int(suffix), d))
+    return max(steps)[1] if steps else None
+
+
 def main() -> None:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--style", required=True, choices=sorted(STYLE_PRESETS))
@@ -108,6 +118,10 @@ def main() -> None:
     ]
     if args.gradient_checkpointing:
         cmd.append("--gradient_checkpointing")  # saves VRAM, slower per step (needed on a 16 GB T4)
+    ckpt = None if args.force else latest_checkpoint(out_dir)
+    if ckpt:
+        print(f"resuming from {ckpt}")
+        cmd += ["--resume_from_checkpoint", str(ckpt)]
     print(" ".join(cmd))
     sys.exit(subprocess.call(cmd))
 
