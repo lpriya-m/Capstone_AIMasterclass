@@ -38,11 +38,14 @@ def main() -> None:
     p.add_argument("--controlnet-scale", type=float, default=0.8)
     p.add_argument("--seed", type=int, default=0)
     p.add_argument("--lora", default=None, help="path to a trained LoRA directory (optional)")
+    p.add_argument("--lora-scale", type=float, default=1.0,
+                   help="LoRA strength: 0 = off, 1 = full. Try 0.3-0.5 if the LoRA dominates.")
     p.add_argument("--out", default="results/scene_test", help="output folder")
     args = p.parse_args()
 
     params = GenParams(steps=args.steps, guidance_scale=args.guidance,
-                       controlnet_scale=args.controlnet_scale, seed=args.seed)
+                       controlnet_scale=args.controlnet_scale, lora_scale=args.lora_scale,
+                       seed=args.seed)
     ids = ModelIds(lora_path=args.lora)
     out_dir = Path(args.out)
     out_dir.mkdir(parents=True, exist_ok=True)

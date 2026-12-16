@@ -64,6 +64,9 @@ def generate(
 
     pipe = load_pipeline(ids)
     prompt = build_prompt(style, user_prompt)
+    extra = {}
+    if ids.lora_path:
+        extra["cross_attention_kwargs"] = {"scale": params.lora_scale}
     outputs = []
     for i in range(n):
         gen = torch.Generator(device="cuda").manual_seed(params.seed + i)
@@ -75,6 +78,7 @@ def generate(
             guidance_scale=params.guidance_scale,
             controlnet_conditioning_scale=params.controlnet_scale,
             generator=gen,
+            **extra,
         ).images[0]
         outputs.append(result)
     return outputs, depth

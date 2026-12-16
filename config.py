@@ -42,6 +42,7 @@ class GenParams:
     steps: int = 30
     guidance_scale: float = 6.0
     controlnet_scale: float = 0.8
+    lora_scale: float = 1.0  # strength of the LoRA: 0 = off, 1 = full (only used with a LoRA)
     seed: int = 0
     depth_model: str = "Intel/zoedepth-nyu"  # alternative: "Intel/dpt-large"
 
